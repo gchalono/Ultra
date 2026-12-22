@@ -6,6 +6,7 @@
 | Preserve three research phases and assignment | Implemented | `research/` |
 | Research traceability and roadmap | Implemented as initial register | `docs/research-traceability.md`, `docs/roadmap.md` |
 | Durable state and atomic events | Implemented | SQLite controller and tests |
+| Idempotent command replay | Implemented for controller command responses | Matching command IDs replay stored results; divergent replays reject |
 | Capability grants and revocation | Partially implemented | Controller methods; tests for expiry and descendant revocation remain |
 | Task state machine | Partially implemented | Happy path, dependencies, distinct candidate/infrastructure outcomes, retry and cancellation; failure injection remains |
 | Independent mock verification | Implemented for local fixtures | Candidate/spec-bound verifier records |

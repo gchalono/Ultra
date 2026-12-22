@@ -37,4 +37,4 @@ The package and tests use only Python's standard library.
 
 ## Local limitations
 
-Authentication stores SHA-256 digests as a minimal local fixture; production credential derivation and transport are not provided. `command_id` reuse is rejected before mutation, making retries safe from duplicate effects but not replaying the original response. SQLite schema versioning currently detects unsupported versions; forward migrations remain future work. See the ADRs and progress register.
+Authentication stores SHA-256 digests as a minimal local fixture; production credential derivation and transport are not provided. Repeated `command_id` values replay the original response only when the command type and payload match; reusing an ID with a different payload is rejected. SQLite schema versioning currently detects unsupported versions; forward migrations remain future work. See the ADRs and progress register.

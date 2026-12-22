@@ -13,7 +13,7 @@ The supplied Phase III report recommends SQLite for the minimum viable controlle
 
 ## Consequences
 
-The first slice is easy to run locally and has no runtime dependencies. State and audit events are atomic, but the event log is not sufficient to rebuild projections. In-process credentials and verification are not security isolation. Git integration, robust key derivation, schema upgrade migrations, command-result replay, and production process boundaries need later decisions.
+The first slice is easy to run locally and has no runtime dependencies. State and audit events are atomic, but the event log is not sufficient to rebuild projections. In-process credentials and verification are not security isolation. Git integration, robust key derivation, schema upgrade migrations, and production process boundaries need later decisions.
 
 ## Revisit when
 

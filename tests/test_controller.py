@@ -26,6 +26,7 @@ class ControllerTests(unittest.TestCase):
         db.authorize_task(manager, "t", "worker", "authorize")
         db.start_task(worker, "t", "start")
         candidate = db.submit_candidate(worker, "t", "artifact", "submit")
+        self.assertEqual(db.submit_candidate(worker, "t", "artifact", "submit"), candidate)
         db.begin_verification(verifier, "t", "begin")
         db.record_verification(verifier, "t", candidate, "mock", "PASS", {"ok": True}, "record")
         db.commit_task(manager, "t", "commit")

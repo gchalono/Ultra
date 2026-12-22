@@ -163,21 +163,24 @@ class Controller:
             raise ValueError("secret must not be empty")
         self._conn.execute("BEGIN IMMEDIATE")
         try:
-            self._once(org, command_id)
+            payload={"actor_id":actor_id,"role":role,"capabilities":sorted(set(capabilities))}
+            replay=self._once(org,command_id,"actor.provisioned",payload)
+            if replay[0]: self._conn.commit(); return
             if actor_id == actor:
                 raise Unauthorized("an actor cannot provision itself")
             parents = {}
             for cap in capabilities:
-                parent = self._conn.execute("SELECT id FROM grants WHERE org_id=? AND actor_id=? AND capability=? AND revoked=0 AND delegable=1 AND (expires_at IS NULL OR expires_at>?) LIMIT 1",(org,actor,cap,int(time.time()))).fetchone()
+                parent = self._conn.execute("SELECT id,task_id,expires_at FROM grants WHERE org_id=? AND actor_id=? AND capability=? AND revoked=0 AND delegable=1 AND (expires_at IS NULL OR expires_at>?) LIMIT 1",(org,actor,cap,int(time.time()))).fetchone()
                 if parent is None:
                     raise Unauthorized(f"no delegable grant for {cap}")
-                parents[cap] = parent["id"]
+                parents[cap] = parent
             self._conn.execute("INSERT INTO actors(org_id,id,role,secret_hash) VALUES (?,?,?,?)",
                                (org,actor_id,role,self._digest(secret)))
             for cap in capabilities:
-                self._conn.execute("INSERT INTO grants(id,org_id,actor_id,capability,parent_id,delegable) VALUES (?,?,?,?,?,0)",
-                                   (secrets.token_hex(16),org,actor_id,cap,parents[cap]))
-            self._finish(org,actor,command_id,"actor.provisioned",{"actor_id":actor_id,"role":role})
+                parent=parents[cap]
+                self._conn.execute("INSERT INTO grants(id,org_id,actor_id,capability,task_id,parent_id,expires_at,delegable) VALUES (?,?,?,?,?,?,?,0)",
+                                   (secrets.token_hex(16),org,actor_id,cap,parent["task_id"],parent["id"],parent["expires_at"]))
+            self._finish(org,actor,command_id,"actor.provisioned",payload)
             self._conn.commit()
         except Exception:
             self._conn.rollback()
@@ -193,10 +196,14 @@ class Controller:
         if parent_id is None: raise Unauthorized("delegation requires a parent grant")
         self._conn.execute("BEGIN IMMEDIATE")
         try:
-            self._once(org,command_id)
+            payload={"actor_id":target_id,"capability":capability,"task_id":task_id,"expires_at":expires_at,"parent_id":parent_id}
+            replay=self._once(org,command_id,"authority.delegated",payload)
+            if replay[0]: self._conn.commit(); return replay[1]
             parent = self._conn.execute("SELECT * FROM grants WHERE id=? AND org_id=? AND actor_id=? AND capability=? AND revoked=0 AND delegable=1",
                                         (parent_id,org,actor,capability)).fetchone() if parent_id else None
             if parent_id and parent is None: raise Unauthorized("delegation exceeds parent grant")
+            if parent and parent["task_id"] is not None and task_id != parent["task_id"]:
+                raise Unauthorized("delegated scope exceeds parent grant")
             if parent and parent["expires_at"] and (expires_at is None or expires_at>parent["expires_at"]):
                 raise Unauthorized("delegated authority outlives parent grant")
             if self._conn.execute("SELECT 1 FROM actors WHERE org_id=? AND id=? AND active=1",(org,target_id)).fetchone() is None:
@@ -206,7 +213,8 @@ class Controller:
             gid=secrets.token_hex(16)
             self._conn.execute("INSERT INTO grants(id,org_id,actor_id,capability,task_id,parent_id,expires_at) VALUES (?,?,?,?,?,?,?)",
                                (gid,org,target_id,capability,task_id,parent_id,expires_at))
-            self._finish(org,actor,command_id,"authority.delegated",{"grant_id":gid,"actor_id":target_id,"capability":capability})
+            event_payload={"grant_id":gid,"actor_id":target_id,"capability":capability}
+            self._finish(org,actor,command_id,"authority.delegated",event_payload,response=gid,request_payload=payload)
             self._conn.commit(); return gid
         except Exception:
             self._conn.rollback(); raise
@@ -215,10 +223,12 @@ class Controller:
         org, actor = self._identity(principal); self._require(org,actor,"authority.revoke")
         self._conn.execute("BEGIN IMMEDIATE")
         try:
-            self._once(org,command_id)
+            payload={"grant_id":grant_id}
+            replay=self._once(org,command_id,"authority.revoked",payload)
+            if replay[0]: self._conn.commit(); return
             self._conn.execute("UPDATE grants SET revoked=1 WHERE org_id=? AND id=?",(org,grant_id))
             self._conn.execute("WITH RECURSIVE descendants(id) AS (SELECT id FROM grants WHERE parent_id=? UNION ALL SELECT g.id FROM grants g JOIN descendants d ON g.parent_id=d.id) UPDATE grants SET revoked=1 WHERE id IN descendants",(grant_id,))
-            self._finish(org,actor,command_id,"authority.revoked",{"grant_id":grant_id})
+            self._finish(org,actor,command_id,"authority.revoked",payload)
             self._conn.commit()
         except Exception:
             self._conn.rollback(); raise
@@ -269,8 +279,8 @@ class Controller:
             task=self._task(org,task_id,"EXECUTING")
             if task["executor_id"] != actor: raise Unauthorized("task is assigned to another actor")
             self._conn.execute("UPDATE tasks SET status='IMPLEMENTED',candidate_id=?,candidate=?,version=version+1 WHERE id=? AND version=?",(candidate_id,content,task_id,task["version"]))
-        self._task_mutate(org,actor,command_id,task_id,"task.implemented",change)
-        return candidate_id
+        result=self._task_mutate(org,actor,command_id,task_id,"task.implemented",change,{"candidate_id":candidate_id})
+        return result or candidate_id
 
     def begin_verification(self, principal: Principal, task_id: str, command_id: str) -> None:
         org,actor=self._identity(principal); self._require(org,actor,"task.verify",task_id)
@@ -289,8 +299,11 @@ class Controller:
             self._conn.execute("INSERT INTO verifications VALUES (?,?,?,?,?,?,?,?,?,?)",(verification_id,org,task_id,candidate_id,task["spec_version"],environment_id,outcome,json.dumps(evidence,sort_keys=True),actor,int(time.time())))
             state={"PASS":"VERIFIED","FAIL_CANDIDATE":"FAILED_CANDIDATE","FAIL_INFRA":"IMPLEMENTED","ABSTAIN":"ABSTAINED"}[outcome]
             self._conn.execute("UPDATE tasks SET status=?,verification_id=?,version=version+1 WHERE id=? AND version=?",(state,verification_id,task_id,task["version"]))
-        self._task_mutate(org,actor,command_id,task_id,"verification.recorded",lambda: change(),{"verification_id":verification_id,"candidate_id":candidate_id,"outcome":outcome})
-        return verification_id
+        def record() -> str:
+            change()
+            return verification_id
+        result=self._task_mutate(org,actor,command_id,task_id,"verification.recorded",record,{"verification_id":verification_id,"candidate_id":candidate_id,"outcome":outcome})
+        return result
 
     def commit_task(self, principal: Principal, task_id: str, command_id: str) -> None:
         org,actor=self._identity(principal); self._require(org,actor,"task.commit",task_id)
@@ -348,20 +361,32 @@ class Controller:
         row=self._conn.execute("SELECT 1 FROM grants g WHERE g.org_id=? AND g.actor_id=? AND g.capability=? AND g.revoked=0 AND (g.expires_at IS NULL OR g.expires_at>?) AND (g.parent_id IS NULL OR EXISTS(SELECT 1 FROM grants p WHERE p.id=g.parent_id AND p.revoked=0 AND (p.expires_at IS NULL OR p.expires_at>?))) AND (g.task_id IS NULL OR g.task_id=?) LIMIT 1",(org,actor,capability,now,now,task_id)).fetchone()
         if row is None: raise Unauthorized(f"missing capability: {capability}")
 
-    def _once(self, org: str, command_id: str) -> None:
-        if self._conn.execute("SELECT 1 FROM commands WHERE org_id=? AND command_id=?",(org,command_id)).fetchone():
-            raise Conflict("command_id already used; duplicate mutation rejected")
+    def _once(self, org: str, command_id: str, event: str,
+              payload: dict[str, Any]) -> tuple[bool, Any]:
+        row=self._conn.execute("SELECT result FROM commands WHERE org_id=? AND command_id=?",(org,command_id)).fetchone()
+        if row is None: return False, None
+        stored=json.loads(row["result"])
+        if stored["event"] != event or stored["payload"] != payload:
+            raise Conflict("command_id was already used for a different command")
+        return True, stored.get("response")
 
-    def _finish(self, org: str, actor: str, command_id: str, event: str, payload: dict[str, Any]) -> None:
+    def _finish(self, org: str, actor: str, command_id: str, event: str,
+                payload: dict[str, Any], response: Any = None,
+                request_payload: dict[str, Any] | None = None) -> None:
         now=int(time.time()); encoded=json.dumps(payload,sort_keys=True)
         self._conn.execute("INSERT INTO events(org_id,command_id,actor_id,event_type,payload,created_at) VALUES (?,?,?,?,?,?)",(org,command_id,actor,event,encoded,now))
-        self._conn.execute("INSERT INTO commands(org_id,command_id,result) VALUES (?,?,?)",(org,command_id,encoded))
+        command_result=json.dumps({"event":event,"payload":request_payload if request_payload is not None else payload,"response":response},sort_keys=True)
+        self._conn.execute("INSERT INTO commands(org_id,command_id,result) VALUES (?,?,?)",(org,command_id,command_result))
 
     def _mutate(self, org: str, actor: str, command_id: str, event: str,
                 payload: dict[str, Any], change: Callable[[], Any]) -> None:
         self._conn.execute("BEGIN IMMEDIATE")
         try:
-            self._once(org,command_id); result=change(); self._finish(org,actor,command_id,event,payload); self._conn.commit(); return result
+            replay=self._once(org,command_id,event,payload)
+            if replay[0]: self._conn.commit(); return replay[1]
+            result=change()
+            if isinstance(result,sqlite3.Cursor): result=None
+            self._finish(org,actor,command_id,event,payload,response=result); self._conn.commit(); return result
         except Exception:
             self._conn.rollback(); raise
 
