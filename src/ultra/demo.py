@@ -3,6 +3,10 @@
 from __future__ import annotations
 
 import tempfile
+import json
+import os
+import subprocess
+import sys
 from pathlib import Path
 
 from .controller import Controller, InvalidTransition, Principal
@@ -52,17 +56,34 @@ def run_demo(database: str | Path) -> list[str]:
     trace = controller.events(manager)
     controller.close()
 
-    recovered = Controller(database)
-    manager_after_restart = recovered.authenticate("demo-org", "manager", "manager-secret")
-    accepted_status = recovered.task(manager_after_restart, "accepted")["status"]
-    rejected_status = recovered.task(manager_after_restart, "rejected")["status"]
-    if accepted_status != "COMMITTED" or rejected_status != "FAILED_CANDIDATE":
-        raise AssertionError(f"recovery mismatch: {accepted_status=} {rejected_status=}")
-    recovered.close()
-    return [f"accepted task after restart: {accepted_status}",
-            f"rejected task after restart: {rejected_status}",
-            f"durable events: {len(trace)}",
-            "Git integration: not part of this demonstration"]
+    recovery_script = """
+import json, sys
+from ultra.controller import Controller
+db = Controller(sys.argv[1])
+manager = db.authenticate('demo-org', 'manager', 'manager-secret')
+result = {'accepted_status': db.task(manager, 'accepted')['status'],
+          'rejected_status': db.task(manager, 'rejected')['status'],
+          'reconciliation': db.reconcile(manager)}
+db.close()
+print(json.dumps(result, sort_keys=True))
+"""
+    env=os.environ.copy()
+    src_path=str(Path(__file__).resolve().parents[1])
+    env["PYTHONPATH"]=src_path+(os.pathsep+env["PYTHONPATH"] if env.get("PYTHONPATH") else "")
+    recovered=subprocess.run([sys.executable,"-c",recovery_script,str(database)],env=env,
+                             check=True,capture_output=True,text=True)
+    result=json.loads(recovered.stdout)
+    accepted_status=result["accepted_status"]
+    rejected_status=result["rejected_status"]
+    if accepted_status != "COMMITTED" or rejected_status != "FAILED_CANDIDATE" or not result["reconciliation"]["ok"]:
+        raise AssertionError(f"recovery mismatch: {result}")
+    lines=[f"accepted task after fresh process: {accepted_status}",
+           f"rejected task after fresh process: {rejected_status}",
+           f"ledger reconciliation: {result['reconciliation']}",
+           "Git integration: not part of this demonstration"]
+    lines.extend(f"event {event['seq']:02d} {event['event_type']} actor={event['actor_id']}"
+                 for event in trace)
+    return lines
 
 
 def demo_with_temporary_database() -> list[str]:

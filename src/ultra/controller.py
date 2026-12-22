@@ -349,6 +349,34 @@ class Controller:
         org,_=self._identity(principal)
         return [dict(row) for row in self._conn.execute("SELECT * FROM events WHERE org_id=? ORDER BY seq",(org,))]
 
+    def reconcile(self, principal: Principal) -> dict[str, Any]:
+        """Check durable state against event and verification invariants."""
+        org,_=self._identity(principal)
+        issues=[]
+        event_rows=self._conn.execute("SELECT e.command_id,e.event_type,c.result FROM events e LEFT JOIN commands c ON c.org_id=e.org_id AND c.command_id=e.command_id WHERE e.org_id=? ORDER BY e.seq",(org,)).fetchall()
+        if not event_rows: issues.append("organization has no bootstrap event")
+        for row in event_rows:
+            if row["result"] is None:
+                issues.append(f"event {row['command_id']} has no command record")
+                continue
+            command=json.loads(row["result"])
+            if command["event"] != row["event_type"]:
+                issues.append(f"event type mismatch for command {row['command_id']}")
+        command_count=self._conn.execute("SELECT count(*) AS n FROM commands WHERE org_id=?",(org,)).fetchone()["n"]
+        if command_count!=len(event_rows): issues.append("command/event count mismatch")
+        tasks=self._conn.execute("SELECT * FROM tasks WHERE org_id=? ORDER BY id",(org,)).fetchall()
+        for task in tasks:
+            if task["candidate"] is not None:
+                digest=hashlib.sha256(task["candidate"].encode()).hexdigest()
+                if digest!=task["candidate_id"]: issues.append(f"candidate digest mismatch for task {task['id']}")
+            if task["status"] in {"IMPLEMENTED","VERIFYING","VERIFIED","COMMITTED"} and not task["candidate_id"]:
+                issues.append(f"task {task['id']} has no candidate in {task['status']}")
+            if task["status"] in {"VERIFIED","COMMITTED"}:
+                record=self._conn.execute("SELECT * FROM verifications WHERE id=? AND org_id=?",(task["verification_id"],org)).fetchone()
+                if record is None or record["outcome"]!="PASS" or record["task_id"]!=task["id"] or record["candidate_id"]!=task["candidate_id"] or record["spec_version"]!=task["spec_version"]:
+                    issues.append(f"task {task['id']} has no matching passing verification")
+        return {"ok":not issues,"issues":issues,"events":len(event_rows),"tasks":len(tasks)}
+
     def _identity(self, principal: Principal) -> tuple[str,str]:
         if not isinstance(principal,Principal) or principal._token not in self._sessions: raise Unauthorized("invalid or expired session")
         org,actor=self._sessions[principal._token].split("\0",1)
