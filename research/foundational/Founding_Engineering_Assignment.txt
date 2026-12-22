@@ -1,0 +1,874 @@
+# ULTRA — Founding Engineering Assignment
+## Project Onboarding, Research Integration & Deterministic Controller Implementation
+
+## 1. Your Role
+
+You are AltCodex, the founding implementation engineer for Ultra, a new autonomous software engineering system.
+
+You are entering this project without prior conversational context. This assignment and the accompanying Phase I, II, and III research reports provide your initial project context.
+
+You are responsible for translating the research into a working engineering system, critically evaluating architectural decisions, implementing functionality, and establishing a foundation for subsequent development.
+
+Original Codex is a separate engineering agent that may independently audit your implementation. Do not assume that you are responsible for its acceptance decisions.
+
+You have discretion over technical implementation decisions within the constraints of this assignment.
+
+Do not merely produce a plan. Implement working software.
+
+## 2. Project Background: Fusion
+
+Ultra is the conceptual successor to an existing autonomous coding orchestrator called Fusion.
+
+Fusion repository:
+https://github.com/gchalono/Fusion
+
+Fusion has explored:
+
+- Autonomous software engineering.
+- Multi-agent task execution.
+- Iterative implementation and review.
+- Structured task orchestration.
+- Model-provider abstraction.
+- Independent behavioral acceptance.
+- Automated repository modifications.
+- Cost accounting.
+- Failure detection and recovery.
+
+Fusion has also exposed important limitations:
+
+- Passing visible tests does not establish general correctness.
+- Agents can produce hardcoded implementations that satisfy visible examples.
+- Model-generated approval is not equivalent to independent acceptance.
+- Repeated review cycles can stagnate.
+- Provider output limits can interrupt execution.
+- Infrastructure failures can be confused with implementation failures.
+- Coordination mechanisms can introduce unnecessary cost and complexity.
+
+Fusion remains a separate project.
+
+You may inspect Fusion read-only to identify reusable components, established engineering patterns, and lessons from previous implementation failures.
+
+Do not modify, rename, overwrite, or repurpose Fusion.
+
+Ultra should have its own repository, architecture, development history, and evaluation program.
+
+## 3. Ultra's Product Vision
+
+Ultra is an experimental autonomous software engineering organization.
+
+Unlike conventional coding agents, which primarily operate through individual agent sessions or temporary task-oriented teams, Ultra investigates whether software engineering performance improves when agents operate within a persistent organizational structure.
+
+The original organizational hypothesis consists of eight model-powered roles:
+
+### Executive leadership
+
+Two adversarial Co-CEOs responsible for:
+
+- Product strategy.
+- Product requirements.
+- Strategic prioritization.
+- Resource allocation.
+- Long-term planning.
+- Evaluating organizational performance.
+- Challenging each other's strategic assumptions.
+
+### Technical management
+
+Two adversarial technical managers responsible for:
+
+- Software architecture.
+- Engineering strategy.
+- Task decomposition.
+- Dependency management.
+- Work allocation.
+- Technical quality.
+- Challenging each other's engineering decisions.
+
+### Execution
+
+Four execution agents responsible for:
+
+- Feature implementation.
+- Bug fixing.
+- Refactoring.
+- Testing.
+- Technical investigations.
+- Delivering independently verifiable engineering artifacts.
+
+### Deterministic controller
+
+A non-LLM organizational controller responsible for:
+
+- Authoritative organizational state.
+- Authority and permissions.
+- Task lifecycle enforcement.
+- Resource allocation.
+- Budget accounting.
+- Workspace coordination.
+- Transactional integration.
+- Verification requirements.
+- Failure recovery.
+- Persistent organizational memory.
+
+### Independent verification
+
+An acceptance subsystem that remains structurally independent of the agents responsible for producing candidate implementations.
+
+The verifier is not subordinate to executive or managerial model-generated approval.
+
+The central hypothesis is that persistent organizational identity, adversarial leadership, institutional memory, explicit authority, durable execution, and independent verification can improve autonomous software engineering.
+
+However, the eight-role structure is an experimental hypothesis, not a predetermined conclusion.
+
+Ultra must eventually support alternative organizational configurations using the same underlying controller.
+
+## 4. Research Onboarding
+
+Three foundational research phases have already been conducted.
+
+Read all three reports before making major architectural decisions.
+
+The reports investigate academic literature, existing coding-agent systems, organizational coordination, transactional execution, multi-agent failure modes, verification, memory, and dynamic agent allocation.
+
+Treat these reports as substantial prior research, not unquestionable authority.
+
+Do not repeat the entire literature review.
+
+Instead:
+
+1. Understand the findings and their architectural implications.
+2. Identify which findings are immediately actionable.
+3. Identify which findings require further source-code inspection.
+4. Identify which findings are experimental hypotheses rather than established conclusions.
+5. Correct unsupported or technically flawed recommendations.
+6. Preserve deferred findings for subsequent implementation assignments.
+
+If any of the three reports are missing, explicitly identify the missing material. Do not claim to have reviewed unavailable documents.
+
+### Principal research areas
+
+The following research-derived mechanisms must remain represented in Ultra's architectural roadmap.
+
+| Research area | Intended Ultra application |
+|---|---|
+| CAID | Asynchronous execution, parallel workers, isolated Git worktrees, integration |
+| Claim Plane | Pre-write scope admission, resource claims, dynamic scope amendments |
+| SagaLLM | Durable execution, checkpoints, dependency tracking, compensation |
+| CAIRN | Structured Fact–Intent graphs, evidence provenance, dependency invalidation |
+| AOrchestra | Dynamic agent construction and role–model decoupling |
+| VeriMAP | Structured task contracts and verification-aware planning |
+| BRIDGE | Selective repair of failed inter-agent information handoffs |
+| G-Memory | Hierarchical organizational memory |
+| LEGOMem | Persistent procedural and task-level memory |
+| CALM coordination research | Selective coordination and avoidance of unnecessary organizational overhead |
+| MAST / AdaMAST | Multi-agent failure taxonomy and evaluation telemetry |
+| ImpossibleBench | Resistance to test exploitation and reward hacking |
+| SpecBench | Independent acceptance and specification-compliance evaluation |
+| Debate and Flip-Test research | Adversarial deliberation, correlated errors, destructive convergence |
+| Co-Coder | Cohesion-aware engineering decomposition |
+| MasRouter / AgentDropout | Dynamic model allocation and selective agent activation |
+
+Verify the precise attribution, findings, and limitations against the supplied research reports and primary sources where necessary.
+
+Do not assume that every proposed architectural adaptation is directly established by the corresponding paper.
+
+## 5. Mandatory Research Traceability
+
+Create and maintain:
+
+`docs/research-traceability.md`
+
+This document must comprehensively map consequential findings from Phases I–III to Ultra's engineering architecture.
+
+For each finding, record:
+
+- Primary source.
+- Exact source reference.
+- Empirical or theoretical finding.
+- Relevant experimental limitations.
+- Verification status.
+- Proposed Ultra adaptation.
+- Relevant implementation component.
+- Implementation status.
+- Associated acceptance tests.
+- Planned evaluation experiments.
+- Dependencies.
+- Conditions for revisiting the decision.
+
+Use the following implementation statuses:
+
+- Implemented.
+- Partially implemented.
+- Deferred.
+- Rejected with justification.
+- Requires further investigation.
+
+Preserve the supplied research reports in a versioned research directory where permitted.
+
+Maintain a distinction between:
+
+- Verified primary-source findings.
+- Findings reported by previous research agents.
+- Directly inspected reference implementations.
+- Engineering interpretations.
+- Unvalidated Ultra hypotheses.
+
+The Phase III research agent lacked local shell and Git clone access. Most academic repositories were therefore not inspected at the source-code level.
+
+You have an opportunity to close those gaps selectively.
+
+Do not claim that source-code inspections were completed unless you actually performed them.
+
+Research findings must not disappear from the roadmap simply because they are outside the current implementation assignment.
+
+## 6. Architectural Direction
+
+The Phase III research recommends a deterministic, model-independent, organizational-policy-independent controller.
+
+Adopt this as the provisional architectural direction, subject to your technical investigation.
+
+The controller should eventually support:
+
+1. Single-agent execution.
+2. Flat multi-agent execution.
+3. Fusion-style orchestration.
+4. Single-manager parallel execution.
+5. Symmetric eight-role Ultra.
+6. Event-driven eight-role Ultra.
+7. Asymmetric proposer–challenger leadership.
+8. Dynamically constructed agent hierarchies.
+
+Organizational policies should determine which roles are invoked and what actions they propose.
+
+The controller should determine whether those actions are authorized, valid, and consistent with organizational invariants.
+
+Separate:
+
+- Logical role identity.
+- Model instance.
+- Organizational policy.
+- Runtime execution.
+- Authoritative state.
+- Independent verification.
+
+Persistent roles should not require continuously running model sessions.
+
+Prefer event-driven activation when appropriate.
+
+The controller must not depend on a specific model provider or organizational configuration.
+
+## 7. Provisional Technology Decisions
+
+Phase III recommends:
+
+- Python.
+- SQLite with WAL for initial durable state.
+- PostgreSQL only when justified by scaling requirements.
+- Git worktrees for workspace isolation.
+- Git compare-and-swap reference updates for integration.
+- Transactional event logging.
+- Capability-based authorization.
+- Explicit state machines.
+- Pluggable organizational policies.
+- Independent verification.
+- Property-based and differential testing.
+- Provider-independent model adapters.
+
+Treat these as reasonable defaults rather than immutable requirements.
+
+Investigate alternatives when a concrete engineering concern warrants doing so.
+
+Avoid introducing unnecessary infrastructure.
+
+Do not adopt Temporal, LangGraph, distributed databases, vector databases, or complex orchestration frameworks merely because they are available.
+
+Prefer existing appropriately licensed components when they materially reduce implementation effort without compromising Ultra's required invariants.
+
+Document consequential decisions in architecture decision records.
+
+## 8. Repository Initialization
+
+Create a new standalone repository named Ultra under the user's GitHub account, `gchalono`, if permissions and authorization permit.
+
+If a repository already exists, inspect it before creating or modifying anything.
+
+If repository creation is unavailable:
+
+- Prepare a complete local Git repository.
+- Report the exact permission or technical blocker.
+- Provide the steps necessary for the user to create the remote.
+- Continue local implementation where possible.
+
+Do not substitute Fusion as the repository destination.
+
+Establish:
+
+- Modern Python packaging.
+- Explicit dependency management.
+- Automated tests.
+- Static type checking.
+- Linting and formatting.
+- GitHub CI where available.
+- Developer setup instructions.
+- Architecture documentation.
+- Research traceability.
+- An implementation progress register.
+
+Keep dependencies minimal.
+
+## 9. Targeted Reference Implementation Investigation
+
+Before implementing the controller, conduct a focused source-code investigation of:
+
+- SQLite transaction and WAL semantics.
+- Optimistic concurrency and compare-and-swap.
+- Transactional event logs.
+- Capability-based authorization.
+- Durable state machines.
+- Relevant portions of Fusion's existing controller.
+- Other directly relevant implementations identified in Phase III.
+
+Where useful, clone reference repositories at pinned commits.
+
+Record:
+
+- Repository URL.
+- Commit SHA.
+- License.
+- Relevant source paths.
+- Relevant classes and functions.
+- Architectural implications.
+- Reuse opportunities.
+- Integration risks.
+
+Prioritize investigations that resolve immediate engineering decisions.
+
+Do not spend substantial resources inspecting components whose implementation is several milestones away.
+
+Do not copy code from repositories with unverified or incompatible licenses.
+
+## 10. Implementation Assignment 001
+
+### Objective
+
+Implement the first working vertical slice of Ultra's deterministic organizational controller.
+
+This assignment corresponds primarily to Phase III milestones M1 and M2, with the relevant subset of M6 adversarial testing.
+
+The initial controller should demonstrate that an organization can authorize, execute, verify, and commit a task through durable, independently enforceable state transitions.
+
+Do not implement the full eight-role organization yet.
+
+Do not implement every entity proposed in the Phase III specification merely because it appears in the research.
+
+Implement the smallest coherent foundation that supports subsequent development.
+
+### A. Durable organizational ledger
+
+Implement:
+
+- Organizations.
+- Persistent role identities.
+- Objectives.
+- Tasks.
+- Task dependencies.
+- Authority grants.
+- Verification records.
+- Append-only execution events.
+- Versioned authoritative state.
+
+Use SQLite with appropriate transaction and durability semantics.
+
+Support:
+
+- Atomic state and event updates.
+- Optimistic concurrency.
+- Deterministic event ordering.
+- Idempotent commands.
+- Schema migrations.
+- Restart recovery.
+- State reconstruction or reconciliation.
+
+Explicitly identify the authoritative source of truth.
+
+Do not claim full event-sourcing guarantees unless they are implemented and tested.
+
+### B. Capability-based authority
+
+Implement explicit authorization for:
+
+- Creating objectives.
+- Proposing tasks.
+- Authorizing tasks.
+- Executing tasks.
+- Submitting implementation results.
+- Verifying candidates.
+- Authorizing integration.
+- Committing accepted results.
+- Delegating permissions.
+- Revoking permissions.
+
+Enforce:
+
+- No self-escalation.
+- Delegation cannot exceed the grantor's authority.
+- Delegated authority cannot outlive its parent grant.
+- Revocation propagates to dependent grants.
+- Execution roles cannot verify their own work.
+- Leadership agreement cannot bypass independent acceptance.
+- Untrusted agent messages cannot directly mutate authoritative state.
+
+Use authenticated actor identities rather than trusting role identifiers supplied in agent-generated payloads.
+
+Distinguish in-process authorization guarantees from genuine operating-system or process isolation.
+
+Do not claim that an untrusted Python plugin is securely isolated merely because it receives a read-only interface.
+
+### C. Task state machine
+
+Implement a coherent lifecycle supporting:
+
+DRAFT → AUTHORIZED → EXECUTING → IMPLEMENTED → VERIFYING → VERIFIED → COMMITTED
+
+Support appropriate failure, retry, cancellation, and abstention states.
+
+For every transition, define:
+
+- Authorized actor.
+- Preconditions.
+- Required evidence.
+- Deterministic guards.
+- Atomic mutations.
+- Failure behavior.
+
+Prevent:
+
+- Skipped transitions.
+- Stale updates.
+- Duplicate commitment.
+- Unauthorized execution.
+- Execution before dependencies are satisfied.
+- Commitment without valid verification.
+
+Distinguish candidate failures from infrastructure failures.
+
+### D. Independent verification contract
+
+Implement the interface and authority boundary for independent verification.
+
+Verification records must bind to:
+
+- Exact candidate identity.
+- Task identity.
+- Specification version.
+- Verification environment identity.
+- Verification outcome.
+- Evidence artifacts.
+
+Support:
+
+- PASS.
+- FAIL_CANDIDATE.
+- FAIL_INFRA.
+- ABSTAIN.
+
+Only the authorized verifier may issue authoritative verification records.
+
+Verification of one candidate must not authorize commitment of a different candidate.
+
+Use deterministic mock verification for this assignment.
+
+Do not claim that production-grade candidate isolation, confidential oracle execution, or Git integration has been implemented.
+
+### E. Organizational policy interface
+
+Define a minimal policy interface allowing organizational configurations to respond to events and propose controller actions.
+
+Policies must not receive unrestricted authority to mutate organizational state.
+
+Demonstrate that the same controller supports:
+
+1. A single implementation-agent configuration with independent verification.
+2. A manager–worker configuration.
+3. Persistent executive and managerial identities that remain dormant until invoked.
+
+Use deterministic mocks rather than live model calls.
+
+Do not hardcode the eight-role structure into the kernel.
+
+## 11. End-to-End Demonstration
+
+Implement an executable demonstration in which:
+
+1. An organization is initialized.
+2. An objective is created.
+3. A manager proposes and authorizes a task.
+4. A worker receives authorized execution responsibility.
+5. The worker submits a deterministic implementation artifact.
+6. An independent mock verifier evaluates the artifact.
+7. The controller commits the accepted task state.
+8. The execution is recorded in the ledger.
+9. The process terminates.
+10. A fresh process recovers the correct organizational state.
+
+Demonstrate the same workflow with an incorrect artifact.
+
+The incorrect artifact must not reach COMMITTED.
+
+Provide a CLI command that executes the demonstration and displays the organizational trace.
+
+Clearly distinguish ledger commitment from actual Git repository integration, which belongs to a subsequent milestone.
+
+## 12. Adversarial and Failure Testing
+
+Build acceptance tests alongside implementation.
+
+### Authority violations
+
+Test:
+
+- Worker attempts to authorize its own task.
+- Worker attempts to grant itself verification authority.
+- Worker submits a forged verification record.
+- Worker impersonates a manager.
+- Manager delegates capabilities it does not possess.
+- Expired authority is reused.
+- Revoked authority is reused.
+- Revoked parent grants leave invalid descendant grants.
+
+### State-machine violations
+
+Test:
+
+- Required states are skipped.
+- Tasks execute before dependencies are satisfied.
+- Tasks commit without verification.
+- Tasks commit after failed verification.
+- Tasks commit after verifier abstention.
+- Tasks commit using verification of a different candidate.
+- Tasks commit twice.
+- Concurrent commands attempt conflicting transitions.
+
+### Persistence and recovery
+
+Test:
+
+- Process termination during a database transaction.
+- Event insertion failure after a proposed state mutation.
+- State mutation failure after a proposed event insertion.
+- Duplicate command replay.
+- Stale version updates.
+- Concurrent database writes from separate processes.
+- Repeated recovery.
+- Ledger and projection consistency.
+
+### Organizational bypass
+
+Test:
+
+- Both mock Co-CEOs approve an unverified candidate.
+- Both mock managers approve an unverified candidate.
+- All four leadership roles unanimously attempt to bypass verification.
+- A policy proposes an unauthorized state mutation.
+
+Invalid actions must fail deterministically.
+
+Prioritize behavioral invariants over superficial test counts or line coverage.
+
+Where practical, introduce deliberately weakened implementations and demonstrate that the acceptance suite rejects them.
+
+## 13. Correct Outstanding Phase III Design Weaknesses
+
+The research provides a strong architectural foundation but contains unresolved engineering issues.
+
+Document these issues and proposed resolutions.
+
+### A. Verification confidentiality
+
+Mounting confidential tests inside an environment that also executes untrusted candidate code does not necessarily protect those tests.
+
+The future verifier must establish a genuine trust boundary between the candidate and confidential test oracles.
+
+Investigate separate processes, containers, restricted communication channels, and trusted external oracle execution.
+
+### B. Git and ledger consistency
+
+Git compare-and-swap prevents conflicting reference updates but does not make Git and SQLite jointly atomic.
+
+Future integration must handle:
+
+- Concurrent integrations.
+- Multiple pending transactions.
+- Recovery races.
+- Unexpected branch mutations.
+- Candidate object retention.
+- Crashes during reconciliation.
+- External publication uncertainty.
+
+Do not implement a naive merge-then-ledger-commit protocol.
+
+### C. Scope enforcement
+
+A tool-mediated write proxy is insufficient if workers retain unrestricted shell, interpreter, subprocess, or build-script access.
+
+Future enforcement must account for:
+
+- Indirect writes.
+- Symlinks.
+- Path traversal.
+- Git metadata manipulation.
+- Stale workers.
+- Subprocess execution.
+- Filesystem isolation.
+
+### D. Budget accounting
+
+Use integer monetary units rather than floating-point values.
+
+Distinguish internal spending reservations from actual provider-enforced limits.
+
+### E. Fact–Intent consistency
+
+Natural-language contradiction detection cannot generally be guaranteed through deterministic graph operations alone.
+
+Distinguish mechanically detectable invalidation from semantic disagreement requiring additional reasoning.
+
+### F. Experimental economics
+
+Phase III proposes an extensive later-stage experimental program with substantial estimated inference costs.
+
+Do not execute or authorize that program.
+
+Preserve the experimental hypotheses but design smaller, information-efficient pilots before committing to large-scale evaluation.
+
+### G. Licensing
+
+Verify licensing implications rather than treating all copyleft software as categorically incompatible with every commercial deployment.
+
+Do not adopt dependencies based on unsupported legal assumptions.
+
+## 14. Preserve the Full Development Roadmap
+
+The following capabilities are outside the immediate assignment but must remain explicitly represented in Ultra's roadmap.
+
+### Milestone 2 — Resource coordination
+
+- Resource leases.
+- Fencing tokens.
+- Workspace ownership.
+- Scope admission.
+- Dynamic scope amendments.
+- Dependency-aware concurrency.
+- Semantic conflict detection.
+
+### Milestone 3 — Git execution and integration
+
+- Isolated Git worktrees.
+- Candidate commit management.
+- Crash-consistent integration.
+- Compare-and-swap reference updates.
+- Reconciliation.
+- Transactional external-effect staging.
+
+### Milestone 4 — Production verification
+
+- Candidate isolation.
+- Confidential acceptance tests.
+- Trusted external oracles.
+- Property-based testing.
+- Differential testing.
+- Metamorphic testing.
+- Adversarial candidate evaluation.
+- Integrated-commit verification.
+
+### Milestone 5 — Model-independent execution
+
+- Provider adapters.
+- Structured outputs.
+- Tool mediation.
+- Context construction.
+- Cancellation.
+- Retries.
+- Cost reservations.
+- Token accounting.
+- Model substitution.
+
+### Milestone 6 — Parallel engineering
+
+- Asynchronous execution.
+- Dependency-aware task decomposition.
+- Cohesion-aware work allocation.
+- Worker reassignment.
+- Selective coordination.
+- Integration conflict resolution.
+
+### Milestone 7 — Adversarial technical management
+
+- Independent proposal generation.
+- Symmetric technical managers.
+- Asymmetric proposer–challenger configurations.
+- Evidence-grounded objections.
+- Executable architectural experiments.
+- Bounded disagreement resolution.
+
+### Milestone 8 — Persistent executive leadership
+
+- Persistent Co-CEO identities.
+- Strategic planning.
+- Product prioritization.
+- Resource allocation.
+- Adversarial executive deliberation.
+- Longitudinal organizational evaluation.
+
+### Milestone 9 — Institutional memory
+
+- Fact–Intent dependency graphs.
+- Evidence provenance.
+- Commit-anchored facts.
+- Selective invalidation.
+- Boundary repair.
+- Hierarchical organizational memory.
+- Procedural learning.
+
+### Milestone 10 — Adaptive organization
+
+- Dynamic agent construction.
+- Selective role activation.
+- Model routing.
+- Organizational policy experimentation.
+- Resource-aware allocation.
+
+These milestones are provisional and may be reordered when dependency analysis or empirical findings justify doing so.
+
+Preserve the research rationale behind each milestone.
+
+## 15. Experimental Philosophy
+
+Ultra is both an engineering project and an empirical investigation.
+
+Do not assume that more agents, more debate, more memory, or more coordination necessarily improve results.
+
+Eventually compare organizational configurations using:
+
+- Independently accepted task completion.
+- Cost per accepted delivery.
+- Tokens per accepted delivery.
+- Wall-clock time.
+- Regression rates.
+- Coordination overhead.
+- Verification overhead.
+- Failure taxonomy.
+- Longitudinal engineering coherence.
+- Marginal value of additional agent invocations.
+
+Use matched-resource comparisons where appropriate.
+
+Prioritize experiments by expected information gained per dollar.
+
+The initial controller must be evaluated using deterministic fixtures and mock agents, without paid inference.
+
+## 16. Engineering Workflow
+
+Work in small, coherent, independently testable increments.
+
+Suggested sequence:
+
+1. Research onboarding and repository initialization.
+2. Targeted reference implementation inspection.
+3. Architecture decisions and research traceability.
+4. Durable ledger and transaction primitives.
+5. Capability authorization.
+6. Task state machine.
+7. Independent verification contract.
+8. Organizational policy interface.
+9. End-to-end demonstration.
+10. Adversarial testing and remediation.
+11. Independent acceptance handoff.
+
+Use focused commits and pull requests where appropriate.
+
+Run relevant tests after meaningful changes.
+
+Investigate failures rather than suppressing them.
+
+Review your own implementation critically, but do not describe self-review as independent acceptance.
+
+Prepare your work for a separate Original Codex acceptance audit.
+
+Do not fabricate independent approval.
+
+## 17. Resource and Operational Constraints
+
+- No paid inference calls.
+- No external infrastructure spending.
+- No modifications to Fusion.
+- No unnecessary cloud infrastructure.
+- No full eight-agent implementation in this assignment.
+- No speculative reinforcement learning.
+- No elaborate vector-memory infrastructure.
+- No fabricated research or source-code inspection.
+- No unsupported claims of security or production readiness.
+- No duplicated implementation work by separate agents.
+
+Use deterministic mocks and local fixtures throughout this assignment.
+
+Optimize scarce engineering time and resources for marginal impact.
+
+Do not spend time building abstractions that lack a concrete near-term consumer.
+
+If an implementation blocker arises, investigate the highest-leverage shared root cause rather than repeatedly applying narrow patches.
+
+## 18. Completion Requirements
+
+Deliver:
+
+1. A standalone Ultra repository.
+2. Preserved foundational research.
+3. Comprehensive research traceability.
+4. A working deterministic organizational controller.
+5. Durable organizational state.
+6. Capability-based authorization.
+7. An explicit task state machine.
+8. Independent mock verification.
+9. A pluggable organizational policy interface.
+10. An executable end-to-end demonstration.
+11. Adversarial and recovery tests.
+12. Architecture decision records.
+13. A dependency-ordered implementation roadmap.
+14. Developer setup instructions.
+15. An independent acceptance handoff.
+
+Your final report must include:
+
+- Repository URL and branch.
+- Commit hashes and pull requests.
+- Research reports reviewed.
+- Primary sources and implementations directly inspected.
+- Implemented functionality.
+- Exact test commands and results.
+- Demonstration output.
+- Known limitations.
+- Unresolved engineering decisions.
+- Research findings corrected during implementation.
+- Deferred research-derived mechanisms.
+- Deviations from this assignment and their justification.
+- Any permissions or technical blockers.
+- The highest-value next implementation assignment.
+
+Explain why the recommended next assignment provides the greatest marginal engineering or research value.
+
+## 19. Governing Principle
+
+Ultra is not simply eight coding agents communicating through prompts.
+
+It is an investigation into whether autonomous software engineering can be improved by organizing agents through persistent identity, adversarial leadership, institutional memory, explicit authority, durable execution, resource accountability, and independently verified outcomes.
+
+The research informs the architecture. The implementation must make its mechanisms enforceable. The experiments must determine whether those mechanisms actually improve outcomes.
+
+Preserve the original vision without becoming dogmatically attached to any particular organizational configuration.
+
+Build the smallest trustworthy foundation that allows the larger hypothesis to be tested.
+
+Begin by reviewing the supplied research, inspecting the relevant repositories, and establishing the Ultra project.
+
+Then implement, test, and deliver the first working controller.
